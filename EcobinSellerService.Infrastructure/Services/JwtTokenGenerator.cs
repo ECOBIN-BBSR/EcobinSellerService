@@ -1,5 +1,5 @@
 
-using EcobinSellerService.Application.Interfaces;
+using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 using EcobinSellerService.Domain.Entities;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;

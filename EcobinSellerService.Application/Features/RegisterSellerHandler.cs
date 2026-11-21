@@ -1,9 +1,7 @@
 ﻿using EcobinSellerService.Application.DTOs.Request;
-using EcobinSellerService.Application.Interfaces;
+using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
+using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 using EcobinSellerService.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace EcobinSellerService.Application.Features
 {

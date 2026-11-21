@@ -1,5 +1,5 @@
 
-using EcobinSellerService.Application.Interfaces;
+using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 using EcobinSellerService.Domain.Entities;
 using EcobinSellerService.Infrastructure.Persistance;
 using Microsoft.EntityFrameworkCore;

@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace EcobinSellerService.Application.Interfaces
+namespace EcobinSellerService.Application.Interfaces.RepositoryInterfaces
 {
     public interface ISellerRepository
     {

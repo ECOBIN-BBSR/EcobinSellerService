@@ -1,6 +1,6 @@
 using System;
 
-namespace EcobinSellerService.Application.Interfaces;
+namespace EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 
 public interface IRefreshTokenService
 {

@@ -1,5 +1,6 @@
 using System;
-using EcobinSellerService.Application.Interfaces;
+using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
+using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 
 namespace EcobinSellerService.Application.Features;
 

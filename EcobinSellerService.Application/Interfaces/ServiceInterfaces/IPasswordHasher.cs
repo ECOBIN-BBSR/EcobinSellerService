@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using EcobinSellerService.Domain.Entities;
 
-namespace EcobinSellerService.Application.Interfaces
+namespace EcobinSellerService.Application.Interfaces.ServiceInterfaces
 {
     public interface IPasswordHasher
     {

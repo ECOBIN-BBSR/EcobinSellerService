@@ -1,6 +1,7 @@
 using System.Text;
 using EcobinSellerService.Application.Features;
-using EcobinSellerService.Application.Interfaces;
+using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
+using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 using EcobinSellerService.Infrastructure.Persistance;
 using EcobinSellerService.Infrastructure.Repositories;
 using EcobinSellerService.Infrastructure.Services;

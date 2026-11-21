@@ -1,6 +1,6 @@
 using System;
 using EcobinSellerService.Application.DTOs.Request;
-using EcobinSellerService.Application.Interfaces;
+using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 
 namespace EcobinSellerService.Application.Features;
 

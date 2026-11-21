@@ -3,7 +3,7 @@ using EcobinSellerService.Application.DTOs.Request;
 using EcobinSellerService.Application.Features;
 using Microsoft.AspNetCore.Mvc;
 
-namespace EcobinSellerService.Controllers;
+namespace EcobinSellerService.Web.Controllers;
 
 [ApiController]
 [Route("api/auth")]
@@ -155,5 +155,4 @@ public class AuthController : ControllerBase
             message = "Logged out successfully."
         });
     }
-
 }

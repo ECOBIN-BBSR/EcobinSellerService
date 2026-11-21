@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-namespace EcobinSellerService.Controllers
+namespace EcobinSellerService.Web.Controllers
 {
     [ApiController]
     [Route("api/test")]

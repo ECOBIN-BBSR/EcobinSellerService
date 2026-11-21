@@ -1,7 +1,7 @@
 using System;
 using EcobinSellerService.Domain.Entities;
 
-namespace EcobinSellerService.Application.Interfaces;
+namespace EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 
 public interface ISellerRefreshTokenRepository
 {

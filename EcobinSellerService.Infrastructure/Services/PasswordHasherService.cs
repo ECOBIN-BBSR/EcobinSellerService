@@ -1,4 +1,4 @@
-﻿using EcobinSellerService.Application.Interfaces;
+﻿using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 using EcobinSellerService.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using System;

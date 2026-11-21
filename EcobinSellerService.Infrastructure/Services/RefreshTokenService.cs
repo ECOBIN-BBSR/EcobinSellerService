@@ -1,7 +1,7 @@
 using System;
 using System.Security.Cryptography;
 using System.Text;
-using EcobinSellerService.Application.Interfaces;
+using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 
 namespace EcobinSellerService.Infrastructure.Services;
 

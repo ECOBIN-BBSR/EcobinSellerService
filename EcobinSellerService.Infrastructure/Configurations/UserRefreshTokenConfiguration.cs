@@ -1,16 +1,17 @@
+
 using EcobinSellerService.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace EcobinSellerService.Infrastructure.Configurations;
 
-public class SellerRefreshTokenConfiguration
-    : IEntityTypeConfiguration<SellerRefreshToken>
+public class UserRefreshTokenConfiguration
+    : IEntityTypeConfiguration<UserRefreshToken>
 {
     public void Configure(
-        EntityTypeBuilder<SellerRefreshToken> builder)
+        EntityTypeBuilder<UserRefreshToken> builder)
     {
-        builder.ToTable("seller_refresh_tokens");
+        builder.ToTable("user_refresh_tokens");
 
         builder.HasKey(x => x.Id);
 
@@ -35,9 +36,10 @@ public class SellerRefreshTokenConfiguration
         builder.Property(x => x.ModifiedBy)
             .IsRequired(false);
 
-        builder.HasOne(x => x.Seller)
+        // Relationship with User
+        builder.HasOne(x => x.User)
             .WithMany()
-            .HasForeignKey(x => x.SellerId)
+            .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

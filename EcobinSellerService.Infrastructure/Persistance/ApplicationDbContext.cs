@@ -1,29 +1,27 @@
-﻿using EcobinSellerService.Domain.Entities;
+﻿
+using EcobinSellerService.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace EcobinSellerService.Infrastructure.Persistance
+namespace EcobinSellerService.Infrastructure.Persistance;
+
+public class ApplicationDbContext : DbContext
 {
-    public class ApplicationDbContext : DbContext
+    public ApplicationDbContext(
+        DbContextOptions<ApplicationDbContext> options)
+        : base(options)
     {
-        public ApplicationDbContext(
-            DbContextOptions<ApplicationDbContext> options)
-            : base(options)
-        {
-        }
+    }
 
-        public DbSet<Seller> Sellers => Set<Seller>();
+    public DbSet<User> Users => Set<User>();
 
-        public DbSet<SellerRefreshToken> SellerRefreshTokens => Set<SellerRefreshToken>();
+    public DbSet<UserRefreshToken> UserRefreshTokens
+        => Set<UserRefreshToken>();
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            base.OnModelCreating(modelBuilder);
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
 
-            modelBuilder.ApplyConfigurationsFromAssembly(
-                typeof(ApplicationDbContext).Assembly);
-        }
+        modelBuilder.ApplyConfigurationsFromAssembly(
+            typeof(ApplicationDbContext).Assembly);
     }
 }

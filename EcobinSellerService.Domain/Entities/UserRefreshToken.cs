@@ -1,12 +1,13 @@
+
 using System;
 
 namespace EcobinSellerService.Domain.Entities;
 
-public class SellerRefreshToken : Base
+public class UserRefreshToken : Base
 {
     public long Id { get; set; }
 
-    public long SellerId { get; set; }
+    public long UserId { get; set; }
 
     // SHA-256 hash of the actual refresh token
     public string TokenHash { get; set; } = string.Empty;
@@ -21,5 +22,5 @@ public class SellerRefreshToken : Base
     // Identifies the replacement token after rotation
     public long? ReplacedByTokenId { get; set; }
 
-    public Seller Seller { get; set; } = null!;
+    public User User { get; set; } = null!;
 }

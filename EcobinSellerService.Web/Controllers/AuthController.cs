@@ -1,6 +1,8 @@
 ﻿
 using EcobinSellerService.Application.DTOs.Request;
 using EcobinSellerService.Application.Features;
+using EcobinSellerService.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EcobinSellerService.Web.Controllers;
@@ -9,34 +11,38 @@ namespace EcobinSellerService.Web.Controllers;
 [Route("api/auth")]
 public class AuthController : ControllerBase
 {
-    private readonly RegisterSellerHandler _registerHandler;
-    private readonly LoginSellerHandler _loginHandler;
-    private readonly RefreshSellerTokenHandler _refreshHandler;
-    private readonly LogoutSellerHandler _logoutHandler;
+    private readonly RegisterUserHandler _registerHandler;
+    private readonly LoginUserHandler _loginHandler;
+    private readonly RefreshUserTokenHandler _refreshHandler;
+    private readonly LogoutUserHandler _logoutHandler;
 
     public AuthController(
-        RegisterSellerHandler registerHandler,
-        LoginSellerHandler loginSellerHandler,
-        RefreshSellerTokenHandler refreshHandler,
-        LogoutSellerHandler logoutSellerHandler)
+        RegisterUserHandler registerHandler,
+        LoginUserHandler loginHandler,
+        RefreshUserTokenHandler refreshHandler,
+        LogoutUserHandler logoutHandler)
     {
         _registerHandler = registerHandler;
-        _loginHandler = loginSellerHandler;
+        _loginHandler = loginHandler;
         _refreshHandler = refreshHandler;
-        _logoutHandler = logoutSellerHandler;
+        _logoutHandler = logoutHandler;
     }
 
-    [HttpPost("register")]
-    public async Task<IActionResult> Register(
-        [FromBody] RegisterSellerRequestDto request,
+    // Register Seller
+    [HttpPost("register/seller")]
+    [AllowAnonymous]
+    public async Task<IActionResult> RegisterSeller(
+        [FromBody] RegisterUserRequestDto request,
         CancellationToken cancellationToken)
     {
         try
         {
             var result = await _registerHandler.Handle(
-                request, cancellationToken);
+                request,
+                AccountType.Seller,
+                cancellationToken);
 
-            return Created($"/api/sellers/{result.Id}", result);
+            return Created($"/api/users/{result.Id}", result);
         }
         catch (InvalidOperationException ex)
         {
@@ -44,27 +50,46 @@ public class AuthController : ControllerBase
         }
     }
 
+    // Register Collector
+    [HttpPost("register/collector")]
+    [AllowAnonymous]
+    public async Task<IActionResult> RegisterCollector(
+        [FromBody] RegisterUserRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await _registerHandler.Handle(
+                request,
+                AccountType.Collector,
+                cancellationToken);
+
+            return Created($"/api/users/{result.Id}", result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+    }
+
+    // Login for both Sellers and Collectors
     [HttpPost("login")]
+    [AllowAnonymous]
     public async Task<IActionResult> Login(
-        [FromBody] LoginSellerRequestDto request,
+        [FromBody] LoginUserRequestDto request,
         CancellationToken cancellationToken)
     {
         try
         {
             var result = await _loginHandler.Handle(
-                request, cancellationToken);
+                request,
+                cancellationToken);
 
             Response.Cookies.Append(
                 "refreshToken",
                 result.RefreshToken,
-                new CookieOptions
-                {
-                    HttpOnly = true,
-                    Secure = true,
-                    SameSite = SameSiteMode.Lax,
-                    Expires = DateTimeOffset.UtcNow.AddDays(7),
-                    Path = "/api/auth"
-                });
+                GetRefreshCookieOptions(
+                    DateTimeOffset.UtcNow.AddDays(7)));
 
             return Ok(result.Response);
         }
@@ -74,8 +99,9 @@ public class AuthController : ControllerBase
         }
     }
 
-
+    // Refresh access token using refresh token cookie
     [HttpPost("refresh")]
+    [AllowAnonymous]
     public async Task<IActionResult> Refresh(
         CancellationToken cancellationToken)
     {
@@ -98,14 +124,8 @@ public class AuthController : ControllerBase
             Response.Cookies.Append(
                 "refreshToken",
                 result.RefreshToken,
-                new CookieOptions
-                {
-                    HttpOnly = true,
-                    Secure = true,
-                    SameSite = SameSiteMode.Lax,
-                    Expires = DateTimeOffset.UtcNow.AddDays(7),
-                    Path = "/api/auth"
-                });
+                GetRefreshCookieOptions(
+                    DateTimeOffset.UtcNow.AddDays(7)));
 
             return Ok(result.Response);
         }
@@ -113,21 +133,15 @@ public class AuthController : ControllerBase
         {
             Response.Cookies.Delete(
                 "refreshToken",
-                new CookieOptions
-                {
-                    Secure = true,
-                    SameSite = SameSiteMode.Lax,
-                    Path = "/api/auth"
-                });
+                GetRefreshCookieOptions(null));
 
-            return Unauthorized(new
-            {
-                message = ex.Message
-            });
+            return Unauthorized(new { message = ex.Message });
         }
     }
 
+    // Logout and revoke refresh token
     [HttpPost("logout")]
+    [AllowAnonymous]
     public async Task<IActionResult> Logout(
         CancellationToken cancellationToken)
     {
@@ -142,17 +156,24 @@ public class AuthController : ControllerBase
 
         Response.Cookies.Delete(
             "refreshToken",
-            new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Lax,
-                Path = "/api/auth"
-            });
+            GetRefreshCookieOptions(null));
 
         return Ok(new
         {
             message = "Logged out successfully."
         });
+    }
+
+    private static CookieOptions GetRefreshCookieOptions(
+        DateTimeOffset? expires)
+    {
+        return new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Lax,
+            Expires = expires,
+            Path = "/api/auth"
+        };
     }
 }

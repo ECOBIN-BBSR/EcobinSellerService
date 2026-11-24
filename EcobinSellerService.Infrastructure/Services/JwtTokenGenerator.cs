@@ -1,4 +1,5 @@
 
+using EcobinSellerService.Application.DTOs.Request;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 using EcobinSellerService.Domain.Entities;
 using Microsoft.Extensions.Configuration;
@@ -6,7 +7,6 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using EcobinSellerService.Application.DTOs.Request;
 
 namespace EcobinSellerService.Infrastructure.Services;
 
@@ -19,7 +19,7 @@ public class JwtTokenGenerator : IJwtTokenGenerator
         _configuration = configuration;
     }
 
-    public GeneratedAccessToken GenerateToken(Seller seller)
+    public GeneratedAccessToken GenerateToken(User user)
     {
         var key = _configuration["Jwt:Key"]!;
 
@@ -34,10 +34,25 @@ public class JwtTokenGenerator : IJwtTokenGenerator
 
         var claims = new[]
         {
-            new Claim(JwtRegisteredClaimNames.Sub, seller.Id.ToString()),
-            new Claim(JwtRegisteredClaimNames.Email, seller.Email),
-            new Claim(JwtRegisteredClaimNames.Name, seller.Name),
-            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            new Claim(
+                JwtRegisteredClaimNames.Sub,
+                user.Id.ToString()),
+
+            new Claim(
+                JwtRegisteredClaimNames.Email,
+                user.Email),
+
+            new Claim(
+                JwtRegisteredClaimNames.Name,
+                user.Name),
+
+            new Claim(
+                ClaimTypes.Role,
+                user.AccountType.ToString()),
+
+            new Claim(
+                JwtRegisteredClaimNames.Jti,
+                Guid.NewGuid().ToString())
         };
 
         var token = new JwtSecurityToken(

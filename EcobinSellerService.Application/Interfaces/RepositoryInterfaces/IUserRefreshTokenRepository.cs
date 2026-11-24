@@ -1,21 +1,21 @@
-using System;
+
 using EcobinSellerService.Domain.Entities;
 
 namespace EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 
-public interface ISellerRefreshTokenRepository
+public interface IUserRefreshTokenRepository
 {
-     Task AddAsync(
-        SellerRefreshToken refreshToken,
+    Task AddAsync(
+        UserRefreshToken refreshToken,
         CancellationToken cancellationToken);
 
-    Task<SellerRefreshToken?> GetByHashAsync(
+    Task<UserRefreshToken?> GetByHashAsync(
         string tokenHash,
         CancellationToken cancellationToken);
 
     Task<bool> RotateAsync(
         long currentTokenId,
-        SellerRefreshToken replacementToken,
+        UserRefreshToken replacementToken,
         DateTime now,
         CancellationToken cancellationToken);
 

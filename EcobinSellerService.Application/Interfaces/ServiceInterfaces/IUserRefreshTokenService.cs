@@ -2,7 +2,7 @@ using System;
 
 namespace EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 
-public interface IRefreshTokenService
+public interface IUserRefreshTokenService
 {
     string GenerateToken();
 

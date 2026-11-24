@@ -1,3 +1,4 @@
+
 using System.Text;
 using EcobinSellerService.Application.Features;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
@@ -12,11 +13,12 @@ using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
+// Controllers
 builder.Services.AddControllers();
 
+// Swagger
 builder.Services.AddEndpointsApiExplorer();
+
 builder.Services.AddSwaggerGen(options =>
 {
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -36,25 +38,31 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
-builder.Services.AddScoped<RegisterSellerHandler>();
-builder.Services.AddScoped<LoginSellerHandler>();
-builder.Services.AddScoped<RefreshSellerTokenHandler>();
-builder.Services.AddScoped<LogoutSellerHandler>();
-builder.Services.AddScoped<GetSellerProfileHandler>();
+// Application handlers
+builder.Services.AddScoped<RegisterUserHandler>();
+builder.Services.AddScoped<LoginUserHandler>();
+builder.Services.AddScoped<RefreshUserTokenHandler>();
+builder.Services.AddScoped<LogoutUserHandler>();
+builder.Services.AddScoped<GetUserProfileHandler>();
 
 // Database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("Database")));
 
+// Repositories
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+builder.Services.AddScoped<
+    IUserRefreshTokenRepository,
+    UserRefreshTokenRepository>();
+
 // Infrastructure services
-builder.Services.AddScoped<ISellerRepository, SellerRepository>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasherService>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
-builder.Services.AddScoped<ISellerRefreshTokenRepository, SellerRefreshTokenRepository>();
-builder.Services.AddScoped<IRefreshTokenService,RefreshTokenService>();
+builder.Services.AddScoped<IUserRefreshTokenService, UserRefreshTokenService>();
 
-//Authentication
+// Authentication
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -71,7 +79,13 @@ builder.Services
 
             IssuerSigningKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(
-                    builder.Configuration["Jwt:Key"]!))
+                    builder.Configuration["Jwt:Key"]!)),
+
+            // Map the role claim correctly
+            RoleClaimType = System.Security.Claims.ClaimTypes.Role,
+
+            // Small clock difference tolerance
+            ClockSkew = TimeSpan.Zero
         };
     });
 
@@ -79,7 +93,7 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// Automatically apply pending database migrations
+// Apply pending database migrations
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider
@@ -88,7 +102,7 @@ using (var scope = app.Services.CreateScope())
     await dbContext.Database.MigrateAsync();
 }
 
-// Configure the HTTP request pipeline.
+// HTTP pipeline
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

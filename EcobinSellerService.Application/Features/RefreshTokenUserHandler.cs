@@ -6,15 +6,15 @@ using EcobinSellerService.Domain.Entities;
 
 namespace EcobinSellerService.Application.Features;
 
-public class RefreshSellerTokenHandler
+public class RefreshUserTokenHandler
 {
-    private readonly ISellerRefreshTokenRepository _refreshTokenRepository;
-    private readonly IRefreshTokenService _refreshTokenService;
+    private readonly IUserRefreshTokenRepository _refreshTokenRepository;
+    private readonly IUserRefreshTokenService _refreshTokenService;
     private readonly IJwtTokenGenerator _jwtTokenGenerator;
 
-    public RefreshSellerTokenHandler(
-        ISellerRefreshTokenRepository refreshTokenRepository,
-        IRefreshTokenService refreshTokenService,
+    public RefreshUserTokenHandler(
+        IUserRefreshTokenRepository refreshTokenRepository,
+        IUserRefreshTokenService refreshTokenService,
         IJwtTokenGenerator jwtTokenGenerator)
     {
         _refreshTokenRepository = refreshTokenRepository;
@@ -22,7 +22,7 @@ public class RefreshSellerTokenHandler
         _jwtTokenGenerator = jwtTokenGenerator;
     }
 
-    public async Task<LoginSellerResult> Handle(
+    public async Task<LoginUserResult> Handle(
         string refreshToken,
         CancellationToken cancellationToken)
     {
@@ -31,7 +31,7 @@ public class RefreshSellerTokenHandler
         // Hash the token received from the browser
         var tokenHash = _refreshTokenService.HashToken(refreshToken);
 
-        // Find the token and its seller
+        // Find the token and its associated user
         var existingToken = await _refreshTokenRepository.GetByHashAsync(
             tokenHash,
             cancellationToken);
@@ -64,15 +64,15 @@ public class RefreshSellerTokenHandler
         // Generate replacement refresh token
         var newRefreshToken = _refreshTokenService.GenerateToken();
 
-        var replacementToken = new SellerRefreshToken
+        var replacementToken = new UserRefreshToken
         {
-            SellerId = existingToken.SellerId,
+            UserId = existingToken.UserId,
             TokenHash = _refreshTokenService.HashToken(newRefreshToken),
             TokenFamily = existingToken.TokenFamily,
             ExpiresAt = now.AddDays(7),
 
             CreatedAt = now,
-            CreatedBy = existingToken.Seller.Email
+            CreatedBy = existingToken.User.Email
         };
 
         // Atomically rotate the old token
@@ -95,17 +95,17 @@ public class RefreshSellerTokenHandler
 
         // Generate a new access token
         var generatedToken = _jwtTokenGenerator.GenerateToken(
-            existingToken.Seller);
+            existingToken.User);
 
-        return new LoginSellerResult
+        return new LoginUserResult
         {
-            Response = new LoginSellerResponseDto
+            Response = new LoginUserResponseDto
             {
                 AccessToken = generatedToken.Token,
                 ExpiresAtUtc = generatedToken.ExpiresAtUtc,
-                SellerId = existingToken.Seller.Id.ToString(),
-                Name = existingToken.Seller.Name,
-                Email = existingToken.Seller.Email
+                UserId = existingToken.User.Id.ToString(),
+                Name = existingToken.User.Name,
+                Email = existingToken.User.Email
             },
             RefreshToken = newRefreshToken
         };

@@ -10,7 +10,7 @@ namespace EcobinSellerService.Application.Interfaces.ServiceInterfaces
         string HashPassword(string password);
 
         bool VerifyPassword(
-            Seller seller,
+            User user,
             string hashedPassword,
             string providedPassword);
     }

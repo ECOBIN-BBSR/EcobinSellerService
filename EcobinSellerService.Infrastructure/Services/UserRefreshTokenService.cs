@@ -1,11 +1,11 @@
-using System;
+
 using System.Security.Cryptography;
 using System.Text;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 
 namespace EcobinSellerService.Infrastructure.Services;
 
-public class RefreshTokenService : IRefreshTokenService
+public class UserRefreshTokenService : IUserRefreshTokenService
 {
     public string GenerateToken()
     {

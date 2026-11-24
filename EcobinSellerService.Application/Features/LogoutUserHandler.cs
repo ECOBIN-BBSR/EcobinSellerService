@@ -1,17 +1,17 @@
-using System;
+
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 
 namespace EcobinSellerService.Application.Features;
 
-public class LogoutSellerHandler
+public class LogoutUserHandler
 {
-    private readonly ISellerRefreshTokenRepository _refreshTokenRepository;
-    private readonly IRefreshTokenService _refreshTokenService;
+    private readonly IUserRefreshTokenRepository _refreshTokenRepository;
+    private readonly IUserRefreshTokenService _refreshTokenService;
 
-    public LogoutSellerHandler(
-        ISellerRefreshTokenRepository refreshTokenRepository,
-        IRefreshTokenService refreshTokenService)
+    public LogoutUserHandler(
+        IUserRefreshTokenRepository refreshTokenRepository,
+        IUserRefreshTokenService refreshTokenService)
     {
         _refreshTokenRepository = refreshTokenRepository;
         _refreshTokenService = refreshTokenService;
@@ -24,8 +24,10 @@ public class LogoutSellerHandler
         if (string.IsNullOrWhiteSpace(refreshToken))
             return;
 
+        // Hash the incoming refresh token
         var tokenHash = _refreshTokenService.HashToken(refreshToken);
 
+        // Find stored token using its hash
         var storedToken = await _refreshTokenRepository.GetByHashAsync(
             tokenHash,
             cancellationToken);
@@ -33,6 +35,7 @@ public class LogoutSellerHandler
         if (storedToken == null || storedToken.RevokedAt != null)
             return;
 
+        // Revoke the entire token family
         await _refreshTokenRepository.RevokeFamilyAsync(
             storedToken.TokenFamily,
             DateTime.UtcNow,

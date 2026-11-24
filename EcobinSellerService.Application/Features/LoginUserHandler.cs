@@ -6,82 +6,91 @@ using EcobinSellerService.Domain.Entities;
 
 namespace EcobinSellerService.Application.Features;
 
-public class LoginSellerHandler
+public class LoginUserHandler
 {
-    private readonly ISellerRepository _sellerRepository;
+    private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IJwtTokenGenerator _jwtTokenGenerator;
-    private readonly IRefreshTokenService _refreshTokenService;
-    private readonly ISellerRefreshTokenRepository _refreshTokenRepository;
+    private readonly IUserRefreshTokenService _refreshTokenService;
+    private readonly IUserRefreshTokenRepository _refreshTokenRepository;
 
-    public LoginSellerHandler(
-        ISellerRepository sellerRepository,
+    public LoginUserHandler(
+        IUserRepository userRepository,
         IPasswordHasher passwordHasher,
         IJwtTokenGenerator jwtTokenGenerator,
-        IRefreshTokenService refreshTokenService,
-        ISellerRefreshTokenRepository refreshTokenRepository)
+        IUserRefreshTokenService refreshTokenService,
+        IUserRefreshTokenRepository refreshTokenRepository)
     {
-        _sellerRepository = sellerRepository;
+        _userRepository = userRepository;
         _passwordHasher = passwordHasher;
         _jwtTokenGenerator = jwtTokenGenerator;
         _refreshTokenService = refreshTokenService;
         _refreshTokenRepository = refreshTokenRepository;
     }
 
-    public async Task<LoginSellerResult> Handle(
-        LoginSellerRequestDto request,
+    public async Task<LoginUserResult> Handle(
+        LoginUserRequestDto request,
         CancellationToken cancellationToken)
     {
         var email = request.Email.Trim().ToLowerInvariant();
 
-        var seller = await _sellerRepository.GetByEmailAsync(
+        // Find user by email
+        var user = await _userRepository.GetByEmailAsync(
             email,
             cancellationToken);
 
-        if (seller == null)
+        if (user == null)
+        {
             throw new UnauthorizedAccessException(
                 "Invalid email or password.");
+        }
 
+        // Verify password
         var isPasswordValid = _passwordHasher.VerifyPassword(
-            seller,
-            seller.PasswordHash,
+            user,
+            user.PasswordHash,
             request.Password);
 
         if (!isPasswordValid)
+        {
             throw new UnauthorizedAccessException(
                 "Invalid email or password.");
+        }
 
-        // Generate access token
-        var generatedToken = _jwtTokenGenerator.GenerateToken(seller);
+        // Generate access token with AccountType role claim
+        var generatedToken = _jwtTokenGenerator.GenerateToken(user);
 
         // Generate refresh token
         var refreshToken = _refreshTokenService.GenerateToken();
 
-        var refreshTokenEntity = new SellerRefreshToken
+        var now = DateTime.UtcNow;
+
+        var refreshTokenEntity = new UserRefreshToken
         {
-            SellerId = seller.Id,
+            UserId = user.Id,
             TokenHash = _refreshTokenService.HashToken(refreshToken),
             TokenFamily = Guid.NewGuid().ToString(),
-            ExpiresAt = DateTime.UtcNow.AddDays(7),
+            ExpiresAt = now.AddDays(7),
 
-            CreatedAt = DateTime.UtcNow,
-            CreatedBy = seller.Email
-};
+            CreatedAt = now,
+            CreatedBy = user.Email
+        };
 
         // Save hashed refresh token
         await _refreshTokenRepository.AddAsync(
             refreshTokenEntity,
             cancellationToken);
 
-        return new LoginSellerResult
+        return new LoginUserResult
         {
-            Response = new LoginSellerResponseDto
+            Response = new LoginUserResponseDto
             {
                 AccessToken = generatedToken.Token,
                 ExpiresAtUtc = generatedToken.ExpiresAtUtc,
-                SellerId = seller.Id.ToString(),
-                Name = seller.Name,
-                Email = seller.Email
+                UserId = user.Id.ToString(),
+                Name = user.Name,
+                Email = user.Email,
+                AccountType = user.AccountType
             },
             RefreshToken = refreshToken
         };

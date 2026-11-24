@@ -6,33 +6,33 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EcobinSellerService.Infrastructure.Repositories;
 
-public class SellerRefreshTokenRepository
-    : ISellerRefreshTokenRepository
+public class UserRefreshTokenRepository
+    : IUserRefreshTokenRepository
 {
     private readonly ApplicationDbContext _context;
 
-    public SellerRefreshTokenRepository(ApplicationDbContext context)
+    public UserRefreshTokenRepository(ApplicationDbContext context)
     {
         _context = context;
     }
 
     public async Task AddAsync(
-        SellerRefreshToken refreshToken,
+        UserRefreshToken refreshToken,
         CancellationToken cancellationToken)
     {
-        await _context.SellerRefreshTokens.AddAsync(
+        await _context.UserRefreshTokens.AddAsync(
             refreshToken,
             cancellationToken);
 
         await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<SellerRefreshToken?> GetByHashAsync(
+    public async Task<UserRefreshToken?> GetByHashAsync(
         string tokenHash,
         CancellationToken cancellationToken)
     {
-        return await _context.SellerRefreshTokens
-            .Include(x => x.Seller)
+        return await _context.UserRefreshTokens
+            .Include(x => x.User)
             .AsNoTracking()
             .FirstOrDefaultAsync(
                 x => x.TokenHash == tokenHash,
@@ -41,7 +41,7 @@ public class SellerRefreshTokenRepository
 
     public async Task<bool> RotateAsync(
         long currentTokenId,
-        SellerRefreshToken replacementToken,
+        UserRefreshToken replacementToken,
         DateTime now,
         CancellationToken cancellationToken)
     {
@@ -49,13 +49,13 @@ public class SellerRefreshTokenRepository
             await _context.Database.BeginTransactionAsync(
                 cancellationToken);
 
-        await _context.SellerRefreshTokens.AddAsync(
+        await _context.UserRefreshTokens.AddAsync(
             replacementToken,
             cancellationToken);
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        var updatedRows = await _context.SellerRefreshTokens
+        var updatedRows = await _context.UserRefreshTokens
             .Where(x =>
                 x.Id == currentTokenId &&
                 x.RevokedAt == null &&
@@ -84,7 +84,7 @@ public class SellerRefreshTokenRepository
         DateTime revokedAt,
         CancellationToken cancellationToken)
     {
-        await _context.SellerRefreshTokens
+        await _context.UserRefreshTokens
             .Where(x =>
                 x.TokenFamily == tokenFamily &&
                 x.RevokedAt == null)

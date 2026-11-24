@@ -1,8 +1,7 @@
-using System;
 
 namespace EcobinSellerService.Application.DTOs.Request;
 
-public class LoginSellerRequestDto
+public class LoginUserRequestDto
 {
     public string Email { get; set; } = string.Empty;
 

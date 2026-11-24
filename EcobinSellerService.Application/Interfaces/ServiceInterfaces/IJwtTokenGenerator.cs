@@ -6,5 +6,5 @@ namespace EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 
 public interface IJwtTokenGenerator
 {
-    GeneratedAccessToken GenerateToken(Seller seller);
+    GeneratedAccessToken GenerateToken(User user);
 }

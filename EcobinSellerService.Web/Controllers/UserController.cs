@@ -1,3 +1,4 @@
+
 using EcobinSellerService.Application.Features;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -6,13 +7,13 @@ using System.Security.Claims;
 namespace EcobinSellerService.Web.Controllers;
 
 [ApiController]
-[Route("api/sellers")]
+[Route("api/users")]
 [Authorize]
-public class SellerController : ControllerBase
+public class UserController : ControllerBase
 {
-    private readonly GetSellerProfileHandler _profileHandler;
+    private readonly GetUserProfileHandler _profileHandler;
 
-    public SellerController(GetSellerProfileHandler profileHandler)
+    public UserController(GetUserProfileHandler profileHandler)
     {
         _profileHandler = profileHandler;
     }
@@ -21,27 +22,27 @@ public class SellerController : ControllerBase
     public async Task<IActionResult> GetMyProfile(
         CancellationToken cancellationToken)
     {
-        var sellerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)
-                           ?? User.FindFirst("sub");
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)
+                          ?? User.FindFirst("sub");
 
-        if (sellerIdClaim == null ||
-            !long.TryParse(sellerIdClaim.Value, out var sellerId))
+        if (userIdClaim == null ||
+            !long.TryParse(userIdClaim.Value, out var userId))
         {
             return Unauthorized(new
             {
-                message = "Invalid seller identity."
+                message = "Invalid user identity."
             });
         }
 
         var profile = await _profileHandler.Handle(
-            sellerId,
+            userId,
             cancellationToken);
 
         if (profile == null)
         {
             return NotFound(new
             {
-                message = "Seller profile not found."
+                message = "User profile not found."
             });
         }
 

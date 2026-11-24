@@ -22,13 +22,16 @@ namespace EcobinSellerService.Infrastructure.Persistance.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("EcobinSellerService.Domain.Entities.Seller", b =>
+            modelBuilder.Entity("EcobinSellerService.Domain.Entities.User", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("AccountType")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Address")
                         .IsRequired()
@@ -74,10 +77,10 @@ namespace EcobinSellerService.Infrastructure.Persistance.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("sellers", (string)null);
+                    b.ToTable("users", (string)null);
                 });
 
-            modelBuilder.Entity("EcobinSellerService.Domain.Entities.SellerRefreshToken", b =>
+            modelBuilder.Entity("EcobinSellerService.Domain.Entities.UserRefreshToken", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -106,9 +109,6 @@ namespace EcobinSellerService.Infrastructure.Persistance.Migrations
                     b.Property<DateTime?>("RevokedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<long>("SellerId")
-                        .HasColumnType("bigint");
-
                     b.Property<string>("TokenFamily")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -119,27 +119,30 @@ namespace EcobinSellerService.Infrastructure.Persistance.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
-                    b.HasKey("Id");
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
 
-                    b.HasIndex("SellerId");
+                    b.HasKey("Id");
 
                     b.HasIndex("TokenFamily");
 
                     b.HasIndex("TokenHash")
                         .IsUnique();
 
-                    b.ToTable("seller_refresh_tokens", (string)null);
+                    b.HasIndex("UserId");
+
+                    b.ToTable("user_refresh_tokens", (string)null);
                 });
 
-            modelBuilder.Entity("EcobinSellerService.Domain.Entities.SellerRefreshToken", b =>
+            modelBuilder.Entity("EcobinSellerService.Domain.Entities.UserRefreshToken", b =>
                 {
-                    b.HasOne("EcobinSellerService.Domain.Entities.Seller", "Seller")
+                    b.HasOne("EcobinSellerService.Domain.Entities.User", "User")
                         .WithMany()
-                        .HasForeignKey("SellerId")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Seller");
+                    b.Navigation("User");
                 });
 #pragma warning restore 612, 618
         }

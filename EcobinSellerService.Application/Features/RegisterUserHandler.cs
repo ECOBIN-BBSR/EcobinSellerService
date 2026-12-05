@@ -1,5 +1,6 @@
 ﻿
 using EcobinSellerService.Application.DTOs.Request;
+using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 using EcobinSellerService.Domain.Entities;
@@ -7,7 +8,7 @@ using EcobinSellerService.Domain.Enums;
 
 namespace EcobinSellerService.Application.Features;
 
-public class RegisterUserHandler
+public class RegisterUserHandler : IRegisterUserHandler
 {
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;

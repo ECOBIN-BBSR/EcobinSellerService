@@ -1,5 +1,6 @@
 
 using EcobinSellerService.Application.Features;
+using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -11,9 +12,9 @@ namespace EcobinSellerService.Web.Controllers;
 [Authorize]
 public class UserController : ControllerBase
 {
-    private readonly GetUserProfileHandler _profileHandler;
+    private readonly IGetUserProfileHandler _profileHandler;
 
-    public UserController(GetUserProfileHandler profileHandler)
+    public UserController(IGetUserProfileHandler profileHandler)
     {
         _profileHandler = profileHandler;
     }

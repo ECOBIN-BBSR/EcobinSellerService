@@ -1,6 +1,8 @@
 ﻿
 using EcobinSellerService.Application.DTOs.Request;
 using EcobinSellerService.Application.Features;
+using EcobinSellerService.Application.Interfaces;
+using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,16 +13,16 @@ namespace EcobinSellerService.Web.Controllers;
 [Route("api/auth")]
 public class AuthController : ControllerBase
 {
-    private readonly RegisterUserHandler _registerHandler;
-    private readonly LoginUserHandler _loginHandler;
-    private readonly RefreshUserTokenHandler _refreshHandler;
-    private readonly LogoutUserHandler _logoutHandler;
+    private readonly IRegisterUserHandler _registerHandler;
+    private readonly ILoginUserHandler _loginHandler;
+    private readonly IRefreshTokenUserHandler _refreshHandler;
+    private readonly ILogoutUserHandler _logoutHandler;
 
     public AuthController(
-        RegisterUserHandler registerHandler,
-        LoginUserHandler loginHandler,
-        RefreshUserTokenHandler refreshHandler,
-        LogoutUserHandler logoutHandler)
+        IRegisterUserHandler registerHandler,
+        ILoginUserHandler loginHandler,
+        IRefreshTokenUserHandler refreshHandler,
+        ILogoutUserHandler logoutHandler)
     {
         _registerHandler = registerHandler;
         _loginHandler = loginHandler;

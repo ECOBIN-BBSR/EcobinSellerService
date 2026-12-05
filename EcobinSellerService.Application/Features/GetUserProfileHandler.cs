@@ -1,10 +1,11 @@
 
 using EcobinSellerService.Application.DTOs.Request;
+using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 
 namespace EcobinSellerService.Application.Features;
 
-public class GetUserProfileHandler
+public class GetUserProfileHandler :IGetUserProfileHandler
 {
     private readonly IUserRepository _userRepository;
 

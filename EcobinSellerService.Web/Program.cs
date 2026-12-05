@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,11 +40,11 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 // Application handlers
-builder.Services.AddScoped<RegisterUserHandler>();
-builder.Services.AddScoped<LoginUserHandler>();
-builder.Services.AddScoped<RefreshUserTokenHandler>();
-builder.Services.AddScoped<LogoutUserHandler>();
-builder.Services.AddScoped<GetUserProfileHandler>();
+builder.Services.AddScoped<IRegisterUserHandler,RegisterUserHandler>();
+builder.Services.AddScoped<ILoginUserHandler ,LoginUserHandler>();
+builder.Services.AddScoped<IRefreshTokenUserHandler ,RefreshUserTokenHandler>();
+builder.Services.AddScoped<ILogoutUserHandler ,LogoutUserHandler>();
+builder.Services.AddScoped<IGetUserProfileHandler ,GetUserProfileHandler>();
 
 // Database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>

@@ -1,10 +1,11 @@
 
+using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 
 namespace EcobinSellerService.Application.Features;
 
-public class LogoutUserHandler
+public class LogoutUserHandler : ILogoutUserHandler
 {
     private readonly IUserRefreshTokenRepository _refreshTokenRepository;
     private readonly IUserRefreshTokenService _refreshTokenService;

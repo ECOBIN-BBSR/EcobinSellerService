@@ -1,12 +1,13 @@
 
 using EcobinSellerService.Application.DTOs.Request;
+using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 using EcobinSellerService.Domain.Entities;
 
 namespace EcobinSellerService.Application.Features;
 
-public class LoginUserHandler
+public class LoginUserHandler : ILoginUserHandler
 {
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;

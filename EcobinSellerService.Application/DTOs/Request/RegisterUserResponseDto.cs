@@ -12,4 +12,6 @@ public class RegisterUserResponseDto
     public string Phone { get; set; } = string.Empty;
 
     public DateTime? CreatedAt { get; set; }
+
+    public Guid ChallengeId { get; internal set; }
 }

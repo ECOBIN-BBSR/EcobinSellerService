@@ -7,8 +7,8 @@ namespace EcobinSellerService.Application.Interfaces.HandlerInterfaces
 {
     public interface ILoginUserHandler
     {
-        Task<LoginUserResult> Handle(
-            LoginUserRequestDto request,
+        Task<LoginUserOtpResponseDto> Handle(
+            LoginUserOtpRequestDto request,
             CancellationToken cancellationToken);
     }
 }

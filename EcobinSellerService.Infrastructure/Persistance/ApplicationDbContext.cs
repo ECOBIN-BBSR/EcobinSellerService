@@ -17,6 +17,11 @@ public class ApplicationDbContext : DbContext
     public DbSet<UserRefreshToken> UserRefreshTokens
         => Set<UserRefreshToken>();
 
+    public DbSet<UserOtp> UserOtps => Set<UserOtp>();
+
+    public DbSet<PendingRegistration> PendingRegistrations
+        => Set<PendingRegistration>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

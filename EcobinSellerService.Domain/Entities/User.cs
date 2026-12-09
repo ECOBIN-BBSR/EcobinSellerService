@@ -15,7 +15,5 @@ public class User : Base
 
     public string Phone { get; set; } = string.Empty;
 
-    public string PasswordHash { get; set; } = string.Empty;
-
     public AccountType AccountType { get; set; }
 }

@@ -32,10 +32,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .IsRequired()
             .HasMaxLength(20);
 
-        builder.Property(u => u.PasswordHash)
-            .IsRequired()
-            .HasMaxLength(500);
-
         builder.Property(u => u.AccountType)
             .IsRequired()
             .HasConversion<int>();

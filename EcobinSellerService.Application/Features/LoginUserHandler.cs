@@ -1,99 +1,92 @@
-
 using EcobinSellerService.Application.DTOs.Request;
 using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 using EcobinSellerService.Domain.Entities;
+using EcobinSellerService.Domain.Enums;
 
 namespace EcobinSellerService.Application.Features;
 
 public class LoginUserHandler : ILoginUserHandler
 {
     private readonly IUserRepository _userRepository;
-    private readonly IPasswordHasher _passwordHasher;
-    private readonly IJwtTokenGenerator _jwtTokenGenerator;
-    private readonly IUserRefreshTokenService _refreshTokenService;
-    private readonly IUserRefreshTokenRepository _refreshTokenRepository;
+    private readonly IUserOtpRepository _otpRepository;
+    private readonly IOtpGenerator _otpGenerator;
+    private readonly IOtpEmailSenderHandler _otpEmailSender;
+    private readonly IUnitOfWork _unitOfWork;
 
     public LoginUserHandler(
         IUserRepository userRepository,
-        IPasswordHasher passwordHasher,
-        IJwtTokenGenerator jwtTokenGenerator,
-        IUserRefreshTokenService refreshTokenService,
-        IUserRefreshTokenRepository refreshTokenRepository)
+        IUserOtpRepository otpRepository,
+        IOtpGenerator otpGenerator,
+        IOtpEmailSenderHandler otpEmailSender,
+        IUnitOfWork unitOfWork)
     {
         _userRepository = userRepository;
-        _passwordHasher = passwordHasher;
-        _jwtTokenGenerator = jwtTokenGenerator;
-        _refreshTokenService = refreshTokenService;
-        _refreshTokenRepository = refreshTokenRepository;
+        _otpRepository = otpRepository;
+        _otpGenerator = otpGenerator;
+        _otpEmailSender = otpEmailSender;
+        _unitOfWork = unitOfWork;
     }
 
-    public async Task<LoginUserResult> Handle(
-        LoginUserRequestDto request,
+    public async Task<LoginUserOtpResponseDto> Handle(
+        LoginUserOtpRequestDto request,
         CancellationToken cancellationToken)
     {
         var email = request.Email.Trim().ToLowerInvariant();
 
-        // Find user by email
         var user = await _userRepository.GetByEmailAsync(
             email,
             cancellationToken);
 
+        // Generic response prevents account enumeration.
         if (user == null)
         {
-            throw new UnauthorizedAccessException(
-                "Invalid email or password.");
+            return new LoginUserOtpResponseDto
+            {
+                Email = email,
+                ChallengeId = Guid.NewGuid()
+            };
         }
 
-        // Verify password
-        var isPasswordValid = _passwordHasher.VerifyPassword(
-            user,
-            user.PasswordHash,
-            request.Password);
-
-        if (!isPasswordValid)
-        {
-            throw new UnauthorizedAccessException(
-                "Invalid email or password.");
-        }
-
-        // Generate access token with AccountType role claim
-        var generatedToken = _jwtTokenGenerator.GenerateToken(user);
-
-        // Generate refresh token
-        var refreshToken = _refreshTokenService.GenerateToken();
-
+        var otp = _otpGenerator.GenerateOtp();
+        var challengeId = Guid.NewGuid();
         var now = DateTime.UtcNow;
 
-        var refreshTokenEntity = new UserRefreshToken
+        var otpEntity = new UserOtp
         {
-            UserId = user.Id,
-            TokenHash = _refreshTokenService.HashToken(refreshToken),
-            TokenFamily = Guid.NewGuid().ToString(),
-            ExpiresAt = now.AddDays(7),
-
+            Email = email,
+            OtpHash = _otpGenerator.GenerateHash(otp),
+            Purpose = OtpPurpose.Login,
+            ChallengeId = challengeId,
+            ExpiresAt = now.AddMinutes(5),
+            FailedAttempts = 0,
+            IsUsed = false,
             CreatedAt = now,
-            CreatedBy = user.Email
+            CreatedBy = email
         };
 
-        // Save hashed refresh token
-        await _refreshTokenRepository.AddAsync(
-            refreshTokenEntity,
+        await _otpRepository.InvalidatePreviousOtpsAsync(
+            email,
+            OtpPurpose.Login,
             cancellationToken);
 
-        return new LoginUserResult
+        await _otpRepository.AddAsync(
+            otpEntity,
+            cancellationToken);
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await _otpEmailSender.SendOtpAsync(
+            email,
+            otp,
+            OtpPurpose.Login,
+            cancellationToken);
+
+        return new LoginUserOtpResponseDto
         {
-            Response = new LoginUserResponseDto
-            {
-                AccessToken = generatedToken.Token,
-                ExpiresAtUtc = generatedToken.ExpiresAtUtc,
-                UserId = user.Id.ToString(),
-                Name = user.Name,
-                Email = user.Email,
-                AccountType = user.AccountType
-            },
-            RefreshToken = refreshToken
+            Email = email,
+            ChallengeId = challengeId
         };
     }
 }

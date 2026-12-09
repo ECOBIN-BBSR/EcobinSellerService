@@ -1,8 +1,8 @@
 
-using System.Text;
 using EcobinSellerService.Application.Features;
-using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
+using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
+using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 using EcobinSellerService.Infrastructure.Persistance;
 using EcobinSellerService.Infrastructure.Repositories;
 using EcobinSellerService.Infrastructure.Services;
@@ -10,7 +10,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
+using Resend;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,12 +40,20 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
+//Add Resend
+builder.Services.AddResend(options =>
+{
+    options.ApiToken = builder.Configuration["Resend:ApiKey"]!;
+});
+
 // Application handlers
 builder.Services.AddScoped<IRegisterUserHandler,RegisterUserHandler>();
 builder.Services.AddScoped<ILoginUserHandler ,LoginUserHandler>();
 builder.Services.AddScoped<IRefreshTokenUserHandler ,RefreshUserTokenHandler>();
 builder.Services.AddScoped<ILogoutUserHandler ,LogoutUserHandler>();
 builder.Services.AddScoped<IGetUserProfileHandler ,GetUserProfileHandler>();
+builder.Services.AddScoped<IVerifyRegistrationOtpHandler, VerifyRegistrationOtpHandler>();
+builder.Services.AddScoped<IVerifyLoginOtpHandler, VerifyLoginOtpHandler>();
 
 // Database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -53,15 +62,16 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 // Repositories
 builder.Services.AddScoped<IUserRepository, UserRepository>();
-
-builder.Services.AddScoped<
-    IUserRefreshTokenRepository,
-    UserRefreshTokenRepository>();
+builder.Services.AddScoped<IUserRefreshTokenRepository, UserRefreshTokenRepository>();
+builder.Services.AddScoped<IUserOtpRepository, UserOtpRepository>();
+builder.Services.AddScoped<IPendingRegistrationRepository, PendingRegistrationRepository>();
+builder.Services.AddScoped<IOtpEmailSenderHandler, OtpEmailSenderHandler>();
 
 // Infrastructure services
-builder.Services.AddScoped<IPasswordHasher, PasswordHasherService>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddScoped<IUserRefreshTokenService, UserRefreshTokenService>();
+builder.Services.AddScoped<IOtpGenerator, OtpGenerator>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 // Authentication
 builder.Services

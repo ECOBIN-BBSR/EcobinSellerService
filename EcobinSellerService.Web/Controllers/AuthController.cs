@@ -1,7 +1,5 @@
 ﻿
 using EcobinSellerService.Application.DTOs.Request;
-using EcobinSellerService.Application.Features;
-using EcobinSellerService.Application.Interfaces;
 using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -14,23 +12,29 @@ namespace EcobinSellerService.Web.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly IRegisterUserHandler _registerHandler;
+    private readonly IVerifyRegistrationOtpHandler _verifyRegistrationHandler;
     private readonly ILoginUserHandler _loginHandler;
+    private readonly IVerifyLoginOtpHandler _verifyLoginHandler;
     private readonly IRefreshTokenUserHandler _refreshHandler;
     private readonly ILogoutUserHandler _logoutHandler;
 
     public AuthController(
         IRegisterUserHandler registerHandler,
+        IVerifyRegistrationOtpHandler verifyRegistrationHandler,
         ILoginUserHandler loginHandler,
+        IVerifyLoginOtpHandler verifyLoginHandler,
         IRefreshTokenUserHandler refreshHandler,
         ILogoutUserHandler logoutHandler)
     {
         _registerHandler = registerHandler;
+        _verifyRegistrationHandler = verifyRegistrationHandler;
         _loginHandler = loginHandler;
+        _verifyLoginHandler = verifyLoginHandler;
         _refreshHandler = refreshHandler;
         _logoutHandler = logoutHandler;
     }
 
-    // Register Seller
+    // 1. Request Seller Registration OTP
     [HttpPost("register/seller")]
     [AllowAnonymous]
     public async Task<IActionResult> RegisterSeller(
@@ -44,7 +48,7 @@ public class AuthController : ControllerBase
                 AccountType.Seller,
                 cancellationToken);
 
-            return Created($"/api/users/{result.Id}", result);
+            return Ok(result);
         }
         catch (InvalidOperationException ex)
         {
@@ -52,7 +56,7 @@ public class AuthController : ControllerBase
         }
     }
 
-    // Register Collector
+    // 2. Request Collector Registration OTP
     [HttpPost("register/collector")]
     [AllowAnonymous]
     public async Task<IActionResult> RegisterCollector(
@@ -66,7 +70,7 @@ public class AuthController : ControllerBase
                 AccountType.Collector,
                 cancellationToken);
 
-            return Created($"/api/users/{result.Id}", result);
+            return Ok(result);
         }
         catch (InvalidOperationException ex)
         {
@@ -74,24 +78,61 @@ public class AuthController : ControllerBase
         }
     }
 
-    // Login for both Sellers and Collectors
-    [HttpPost("login")]
+    // 3. Verify Registration OTP
+    [HttpPost("register/verify")]
     [AllowAnonymous]
-    public async Task<IActionResult> Login(
-        [FromBody] LoginUserRequestDto request,
+    public async Task<IActionResult> VerifyRegistration(
+        [FromBody] VerifyRegistrationOtpRequestDto request,
         CancellationToken cancellationToken)
     {
         try
         {
-            var result = await _loginHandler.Handle(
+            var result = await _verifyRegistrationHandler.Handle(
                 request,
                 cancellationToken);
 
-            Response.Cookies.Append(
-                "refreshToken",
-                result.RefreshToken,
-                GetRefreshCookieOptions(
-                    DateTimeOffset.UtcNow.AddDays(7)));
+            SetRefreshTokenCookie(result.RefreshToken);
+
+            return Ok(result.Response);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Unauthorized(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+    }
+
+    // 4. Request Login OTP
+    [HttpPost("login")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Login(
+        [FromBody] LoginUserOtpRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _loginHandler.Handle(
+            request,
+            cancellationToken);
+
+        return Ok(result);
+    }
+
+    // 5. Verify Login OTP
+    [HttpPost("login/verify")]
+    [AllowAnonymous]
+    public async Task<IActionResult> VerifyLogin(
+        [FromBody] VerifyLoginOtpRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await _verifyLoginHandler.Handle(
+                request,
+                cancellationToken);
+
+            SetRefreshTokenCookie(result.RefreshToken);
 
             return Ok(result.Response);
         }
@@ -101,7 +142,7 @@ public class AuthController : ControllerBase
         }
     }
 
-    // Refresh access token using refresh token cookie
+    // 6. Refresh access token
     [HttpPost("refresh")]
     [AllowAnonymous]
     public async Task<IActionResult> Refresh(
@@ -123,25 +164,19 @@ public class AuthController : ControllerBase
                 refreshToken,
                 cancellationToken);
 
-            Response.Cookies.Append(
-                "refreshToken",
-                result.RefreshToken,
-                GetRefreshCookieOptions(
-                    DateTimeOffset.UtcNow.AddDays(7)));
+            SetRefreshTokenCookie(result.RefreshToken);
 
             return Ok(result.Response);
         }
         catch (UnauthorizedAccessException ex)
         {
-            Response.Cookies.Delete(
-                "refreshToken",
-                GetRefreshCookieOptions(null));
+            DeleteRefreshTokenCookie();
 
             return Unauthorized(new { message = ex.Message });
         }
     }
 
-    // Logout and revoke refresh token
+    // 7. Logout
     [HttpPost("logout")]
     [AllowAnonymous]
     public async Task<IActionResult> Logout(
@@ -156,14 +191,28 @@ public class AuthController : ControllerBase
                 cancellationToken);
         }
 
-        Response.Cookies.Delete(
-            "refreshToken",
-            GetRefreshCookieOptions(null));
+        DeleteRefreshTokenCookie();
 
         return Ok(new
         {
             message = "Logged out successfully."
         });
+    }
+
+    private void SetRefreshTokenCookie(string refreshToken)
+    {
+        Response.Cookies.Append(
+            "refreshToken",
+            refreshToken,
+            GetRefreshCookieOptions(
+                DateTimeOffset.UtcNow.AddDays(7)));
+    }
+
+    private void DeleteRefreshTokenCookie()
+    {
+        Response.Cookies.Delete(
+            "refreshToken",
+            GetRefreshCookieOptions(null));
     }
 
     private static CookieOptions GetRefreshCookieOptions(

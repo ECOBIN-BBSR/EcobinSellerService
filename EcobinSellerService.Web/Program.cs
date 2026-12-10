@@ -39,7 +39,7 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
-// CORS
+// CORS 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>

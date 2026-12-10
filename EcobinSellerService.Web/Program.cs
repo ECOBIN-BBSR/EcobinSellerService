@@ -39,12 +39,25 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
+// CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+    });
+});
+
 // Application handlers
-builder.Services.AddScoped<IRegisterUserHandler,RegisterUserHandler>();
-builder.Services.AddScoped<ILoginUserHandler ,LoginUserHandler>();
-builder.Services.AddScoped<IRefreshTokenUserHandler ,RefreshUserTokenHandler>();
-builder.Services.AddScoped<ILogoutUserHandler ,LogoutUserHandler>();
-builder.Services.AddScoped<IGetUserProfileHandler ,GetUserProfileHandler>();
+builder.Services.AddScoped<IRegisterUserHandler, RegisterUserHandler>();
+builder.Services.AddScoped<ILoginUserHandler, LoginUserHandler>();
+builder.Services.AddScoped<IRefreshTokenUserHandler, RefreshUserTokenHandler>();
+builder.Services.AddScoped<ILogoutUserHandler, LogoutUserHandler>();
+builder.Services.AddScoped<IGetUserProfileHandler, GetUserProfileHandler>();
 
 // Database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -82,10 +95,8 @@ builder.Services
                 Encoding.UTF8.GetBytes(
                     builder.Configuration["Jwt:Key"]!)),
 
-            // Map the role claim correctly
             RoleClaimType = System.Security.Claims.ClaimTypes.Role,
 
-            // Small clock difference tolerance
             ClockSkew = TimeSpan.Zero
         };
     });
@@ -109,6 +120,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseCors("Frontend");
 
 app.UseHttpsRedirection();
 

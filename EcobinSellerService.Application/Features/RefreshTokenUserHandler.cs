@@ -4,6 +4,7 @@ using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 using EcobinSellerService.Domain.Entities;
+using Microsoft.Extensions.Logging;
 
 namespace EcobinSellerService.Application.Features;
 
@@ -12,15 +13,18 @@ public class RefreshUserTokenHandler : IRefreshTokenUserHandler
     private readonly IUserRefreshTokenRepository _refreshTokenRepository;
     private readonly IUserRefreshTokenService _refreshTokenService;
     private readonly IJwtTokenGenerator _jwtTokenGenerator;
+    private readonly ILogger<RefreshUserTokenHandler> _logger;
 
     public RefreshUserTokenHandler(
         IUserRefreshTokenRepository refreshTokenRepository,
         IUserRefreshTokenService refreshTokenService,
-        IJwtTokenGenerator jwtTokenGenerator)
+        IJwtTokenGenerator jwtTokenGenerator,
+        ILogger<RefreshUserTokenHandler> logger)
     {
         _refreshTokenRepository = refreshTokenRepository;
         _refreshTokenService = refreshTokenService;
         _jwtTokenGenerator = jwtTokenGenerator;
+        _logger = logger;
     }
 
     public async Task<LoginUserResult> Handle(
@@ -29,24 +33,28 @@ public class RefreshUserTokenHandler : IRefreshTokenUserHandler
     {
         var now = DateTime.UtcNow;
 
-        // Hash the token received from the browser
         var tokenHash = _refreshTokenService.HashToken(refreshToken);
 
-        // Find the token and its associated user
         var existingToken = await _refreshTokenRepository.GetByHashAsync(
             tokenHash,
             cancellationToken);
 
         if (existingToken == null)
         {
+            _logger.LogWarning(
+                "Refresh token validation failed: Token not found.");
+
             throw new UnauthorizedAccessException(
                 "Invalid refresh token.");
         }
 
-        // A previously rotated token is being reused.
-        // Revoke all tokens belonging to that login session.
+        // Detect refresh token reuse
         if (existingToken.RevokedAt != null)
         {
+            _logger.LogWarning(
+                "Refresh token reuse detected for UserId {UserId}. Revoking token family.",
+                existingToken.UserId);
+
             await _refreshTokenRepository.RevokeFamilyAsync(
                 existingToken.TokenFamily,
                 now,
@@ -56,8 +64,13 @@ public class RefreshUserTokenHandler : IRefreshTokenUserHandler
                 "Refresh token reuse detected. Please log in again.");
         }
 
+        // Check expiration
         if (existingToken.ExpiresAt <= now)
         {
+            _logger.LogWarning(
+                "Refresh token expired for UserId {UserId}.",
+                existingToken.UserId);
+
             throw new UnauthorizedAccessException(
                 "Refresh token has expired. Please log in again.");
         }
@@ -85,6 +98,10 @@ public class RefreshUserTokenHandler : IRefreshTokenUserHandler
 
         if (!rotated)
         {
+            _logger.LogWarning(
+                "Refresh token rotation failed for UserId {UserId}.",
+                existingToken.UserId);
+
             await _refreshTokenRepository.RevokeFamilyAsync(
                 existingToken.TokenFamily,
                 now,
@@ -94,9 +111,13 @@ public class RefreshUserTokenHandler : IRefreshTokenUserHandler
                 "Refresh token is no longer valid. Please log in again.");
         }
 
-        // Generate a new access token
+        // Generate new access token
         var generatedToken = _jwtTokenGenerator.GenerateToken(
             existingToken.User);
+
+        _logger.LogInformation(
+            "Access token and refresh token successfully renewed for UserId {UserId}.",
+            existingToken.UserId);
 
         return new LoginUserResult
         {

@@ -4,6 +4,7 @@ using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 using EcobinSellerService.Domain.Entities;
+using Microsoft.Extensions.Logging;
 
 namespace EcobinSellerService.Application.Features;
 
@@ -14,19 +15,22 @@ public class LoginUserHandler : ILoginUserHandler
     private readonly IJwtTokenGenerator _jwtTokenGenerator;
     private readonly IUserRefreshTokenService _refreshTokenService;
     private readonly IUserRefreshTokenRepository _refreshTokenRepository;
+    private readonly ILogger<LoginUserHandler> _logger;
 
     public LoginUserHandler(
         IUserRepository userRepository,
         IPasswordHasher passwordHasher,
         IJwtTokenGenerator jwtTokenGenerator,
         IUserRefreshTokenService refreshTokenService,
-        IUserRefreshTokenRepository refreshTokenRepository)
+        IUserRefreshTokenRepository refreshTokenRepository,
+        ILogger<LoginUserHandler> logger)
     {
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
         _jwtTokenGenerator = jwtTokenGenerator;
         _refreshTokenService = refreshTokenService;
         _refreshTokenRepository = refreshTokenRepository;
+        _logger = logger;
     }
 
     public async Task<LoginUserResult> Handle(
@@ -35,18 +39,19 @@ public class LoginUserHandler : ILoginUserHandler
     {
         var email = request.Email.Trim().ToLowerInvariant();
 
-        // Find user by email
         var user = await _userRepository.GetByEmailAsync(
             email,
             cancellationToken);
 
         if (user == null)
         {
+            _logger.LogWarning(
+                "Login failed: No account found for the supplied email.");
+
             throw new UnauthorizedAccessException(
                 "Invalid email or password.");
         }
 
-        // Verify password
         var isPasswordValid = _passwordHasher.VerifyPassword(
             user,
             user.PasswordHash,
@@ -54,14 +59,16 @@ public class LoginUserHandler : ILoginUserHandler
 
         if (!isPasswordValid)
         {
+            _logger.LogWarning(
+                "Login failed for UserId {UserId}: Invalid password.",
+                user.Id);
+
             throw new UnauthorizedAccessException(
                 "Invalid email or password.");
         }
 
-        // Generate access token with AccountType role claim
         var generatedToken = _jwtTokenGenerator.GenerateToken(user);
 
-        // Generate refresh token
         var refreshToken = _refreshTokenService.GenerateToken();
 
         var now = DateTime.UtcNow;
@@ -77,10 +84,13 @@ public class LoginUserHandler : ILoginUserHandler
             CreatedBy = user.Email
         };
 
-        // Save hashed refresh token
         await _refreshTokenRepository.AddAsync(
             refreshTokenEntity,
             cancellationToken);
+
+        _logger.LogInformation(
+            "User {UserId} logged in successfully.",
+            user.Id);
 
         return new LoginUserResult
         {

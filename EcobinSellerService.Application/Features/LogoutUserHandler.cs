@@ -2,6 +2,7 @@
 using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
+using Microsoft.Extensions.Logging;
 
 namespace EcobinSellerService.Application.Features;
 
@@ -9,13 +10,16 @@ public class LogoutUserHandler : ILogoutUserHandler
 {
     private readonly IUserRefreshTokenRepository _refreshTokenRepository;
     private readonly IUserRefreshTokenService _refreshTokenService;
+    private readonly ILogger<LogoutUserHandler> _logger;
 
     public LogoutUserHandler(
         IUserRefreshTokenRepository refreshTokenRepository,
-        IUserRefreshTokenService refreshTokenService)
+        IUserRefreshTokenService refreshTokenService,
+        ILogger<LogoutUserHandler> logger)
     {
         _refreshTokenRepository = refreshTokenRepository;
         _refreshTokenService = refreshTokenService;
+        _logger = logger;
     }
 
     public async Task Handle(
@@ -25,10 +29,8 @@ public class LogoutUserHandler : ILogoutUserHandler
         if (string.IsNullOrWhiteSpace(refreshToken))
             return;
 
-        // Hash the incoming refresh token
         var tokenHash = _refreshTokenService.HashToken(refreshToken);
 
-        // Find stored token using its hash
         var storedToken = await _refreshTokenRepository.GetByHashAsync(
             tokenHash,
             cancellationToken);
@@ -36,10 +38,13 @@ public class LogoutUserHandler : ILogoutUserHandler
         if (storedToken == null || storedToken.RevokedAt != null)
             return;
 
-        // Revoke the entire token family
         await _refreshTokenRepository.RevokeFamilyAsync(
             storedToken.TokenFamily,
             DateTime.UtcNow,
             cancellationToken);
+
+        _logger.LogInformation(
+            "User {UserId} logged out successfully. Refresh token family revoked.",
+            storedToken.UserId);
     }
 }

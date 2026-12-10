@@ -1,7 +1,6 @@
 ﻿
 using EcobinSellerService.Application.DTOs.Request;
-using EcobinSellerService.Application.Features;
-using EcobinSellerService.Application.Interfaces;
+using EcobinSellerService.Application.Exceptions;
 using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -37,19 +36,12 @@ public class AuthController : ControllerBase
         [FromBody] RegisterUserRequestDto request,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            var result = await _registerHandler.Handle(
-                request,
-                AccountType.Seller,
-                cancellationToken);
+        var result = await _registerHandler.Handle(
+            request,
+            AccountType.Seller,
+            cancellationToken);
 
-            return Created($"/api/users/{result.Id}", result);
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
+        return Created($"/api/users/{result.Id}", result);
     }
 
     // Register Collector
@@ -59,19 +51,12 @@ public class AuthController : ControllerBase
         [FromBody] RegisterUserRequestDto request,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            var result = await _registerHandler.Handle(
-                request,
-                AccountType.Collector,
-                cancellationToken);
+        var result = await _registerHandler.Handle(
+            request,
+            AccountType.Collector,
+            cancellationToken);
 
-            return Created($"/api/users/{result.Id}", result);
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
+        return Created($"/api/users/{result.Id}", result);
     }
 
     // Login for both Sellers and Collectors
@@ -81,24 +66,17 @@ public class AuthController : ControllerBase
         [FromBody] LoginUserRequestDto request,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            var result = await _loginHandler.Handle(
-                request,
-                cancellationToken);
+        var result = await _loginHandler.Handle(
+            request,
+            cancellationToken);
 
-            Response.Cookies.Append(
-                "refreshToken",
-                result.RefreshToken,
-                GetRefreshCookieOptions(
-                    DateTimeOffset.UtcNow.AddDays(7)));
+        Response.Cookies.Append(
+            "refreshToken",
+            result.RefreshToken,
+            GetRefreshCookieOptions(
+                DateTimeOffset.UtcNow.AddDays(7)));
 
-            return Ok(result.Response);
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            return Unauthorized(new { message = ex.Message });
-        }
+        return Ok(result.Response);
     }
 
     // Refresh access token using refresh token cookie
@@ -111,34 +89,21 @@ public class AuthController : ControllerBase
 
         if (string.IsNullOrEmpty(refreshToken))
         {
-            return Unauthorized(new
-            {
-                message = "Refresh token is missing. Please log in again."
-            });
+            throw new InvalidRefreshTokenException(
+                "Refresh token is missing. Please log in again.");
         }
 
-        try
-        {
-            var result = await _refreshHandler.Handle(
-                refreshToken,
-                cancellationToken);
+        var result = await _refreshHandler.Handle(
+            refreshToken,
+            cancellationToken);
 
-            Response.Cookies.Append(
-                "refreshToken",
-                result.RefreshToken,
-                GetRefreshCookieOptions(
-                    DateTimeOffset.UtcNow.AddDays(7)));
+        Response.Cookies.Append(
+            "refreshToken",
+            result.RefreshToken,
+            GetRefreshCookieOptions(
+                DateTimeOffset.UtcNow.AddDays(7)));
 
-            return Ok(result.Response);
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            Response.Cookies.Delete(
-                "refreshToken",
-                GetRefreshCookieOptions(null));
-
-            return Unauthorized(new { message = ex.Message });
-        }
+        return Ok(result.Response);
     }
 
     // Logout and revoke refresh token

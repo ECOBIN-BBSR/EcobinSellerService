@@ -1,5 +1,6 @@
 
 using EcobinSellerService.Application.DTOs.Request;
+using EcobinSellerService.Application.Exceptions;
 using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
@@ -39,7 +40,7 @@ public class RefreshUserTokenHandler : IRefreshTokenUserHandler
 
         if (existingToken == null)
         {
-            throw new UnauthorizedAccessException(
+            throw new InvalidRefreshTokenException(
                 "Invalid refresh token.");
         }
 
@@ -52,13 +53,13 @@ public class RefreshUserTokenHandler : IRefreshTokenUserHandler
                 now,
                 cancellationToken);
 
-            throw new UnauthorizedAccessException(
+            throw new InvalidRefreshTokenException(
                 "Refresh token reuse detected. Please log in again.");
         }
 
         if (existingToken.ExpiresAt <= now)
         {
-            throw new UnauthorizedAccessException(
+            throw new InvalidRefreshTokenException(
                 "Refresh token has expired. Please log in again.");
         }
 
@@ -90,7 +91,7 @@ public class RefreshUserTokenHandler : IRefreshTokenUserHandler
                 now,
                 cancellationToken);
 
-            throw new UnauthorizedAccessException(
+            throw new InvalidRefreshTokenException(
                 "Refresh token is no longer valid. Please log in again.");
         }
 

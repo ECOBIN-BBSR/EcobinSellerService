@@ -1,5 +1,5 @@
-﻿
-using EcobinSellerService.Application.DTOs.Request;
+﻿using EcobinSellerService.Application.DTOs.Request;
+using EcobinSellerService.Application.Exceptions;
 using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
@@ -33,7 +33,7 @@ public class RegisterUserHandler : IRegisterUserHandler
 
         if (emailExists)
         {
-            throw new InvalidOperationException(
+            throw new ConflictException(
                 "A user with this email already exists.");
         }
 

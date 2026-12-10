@@ -1,5 +1,6 @@
 
 using EcobinSellerService.Application.DTOs.Request;
+using EcobinSellerService.Application.Exceptions;
 using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
@@ -42,8 +43,7 @@ public class LoginUserHandler : ILoginUserHandler
 
         if (user == null)
         {
-            throw new UnauthorizedAccessException(
-                "Invalid email or password.");
+            throw new InvalidCredentialsException();
         }
 
         // Verify password
@@ -54,8 +54,7 @@ public class LoginUserHandler : ILoginUserHandler
 
         if (!isPasswordValid)
         {
-            throw new UnauthorizedAccessException(
-                "Invalid email or password.");
+            throw new InvalidCredentialsException();
         }
 
         // Generate access token with AccountType role claim

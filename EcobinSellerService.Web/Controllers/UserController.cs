@@ -1,5 +1,3 @@
-
-using EcobinSellerService.Application.Features;
 using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -38,14 +36,6 @@ public class UserController : ControllerBase
         var profile = await _profileHandler.Handle(
             userId,
             cancellationToken);
-
-        if (profile == null)
-        {
-            return NotFound(new
-            {
-                message = "User profile not found."
-            });
-        }
 
         return Ok(profile);
     }

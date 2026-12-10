@@ -1,11 +1,12 @@
 
 using EcobinSellerService.Application.DTOs.Request;
+using EcobinSellerService.Application.Exceptions;
 using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 
 namespace EcobinSellerService.Application.Features;
 
-public class GetUserProfileHandler :IGetUserProfileHandler
+public class GetUserProfileHandler : IGetUserProfileHandler
 {
     private readonly IUserRepository _userRepository;
 
@@ -14,7 +15,7 @@ public class GetUserProfileHandler :IGetUserProfileHandler
         _userRepository = userRepository;
     }
 
-    public async Task<UserProfileResponseDto?> Handle(
+    public async Task<UserProfileResponseDto> Handle(
         long userId,
         CancellationToken cancellationToken)
     {
@@ -23,7 +24,7 @@ public class GetUserProfileHandler :IGetUserProfileHandler
             cancellationToken);
 
         if (user == null)
-            return null;
+            throw new NotFoundException("User profile not found.");
 
         return new UserProfileResponseDto
         {

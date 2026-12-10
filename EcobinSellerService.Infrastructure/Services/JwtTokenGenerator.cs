@@ -3,6 +3,7 @@ using EcobinSellerService.Application.DTOs.Request;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 using EcobinSellerService.Domain.Entities;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -13,10 +14,14 @@ namespace EcobinSellerService.Infrastructure.Services;
 public class JwtTokenGenerator : IJwtTokenGenerator
 {
     private readonly IConfiguration _configuration;
+    private readonly ILogger<JwtTokenGenerator> _logger;
 
-    public JwtTokenGenerator(IConfiguration configuration)
+    public JwtTokenGenerator(
+        IConfiguration configuration,
+        ILogger<JwtTokenGenerator> logger)
     {
         _configuration = configuration;
+        _logger = logger;
     }
 
     public GeneratedAccessToken GenerateToken(User user)
@@ -63,10 +68,16 @@ public class JwtTokenGenerator : IJwtTokenGenerator
             signingCredentials: credentials
         );
 
-        return new GeneratedAccessToken
+        var generatedToken = new GeneratedAccessToken
         {
             Token = new JwtSecurityTokenHandler().WriteToken(token),
             ExpiresAtUtc = expiresAt
         };
+
+        _logger.LogDebug(
+            "JWT access token generated successfully for UserId {UserId}.",
+            user.Id);
+
+        return generatedToken;
     }
 }

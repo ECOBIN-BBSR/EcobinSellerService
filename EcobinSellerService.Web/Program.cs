@@ -1,16 +1,17 @@
 
-using System.Text;
 using EcobinSellerService.Application.Features;
-using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
+using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
+using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 using EcobinSellerService.Infrastructure.Persistance;
 using EcobinSellerService.Infrastructure.Repositories;
 using EcobinSellerService.Infrastructure.Services;
+using EcobinSellerService.Web.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,7 +40,7 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
-// CORS
+// CORS 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
@@ -76,6 +77,9 @@ builder.Services.AddScoped<IPasswordHasher, PasswordHasherService>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddScoped<IUserRefreshTokenService, UserRefreshTokenService>();
 
+//exceptions
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 // Authentication
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -122,6 +126,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("Frontend");
+
+app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 

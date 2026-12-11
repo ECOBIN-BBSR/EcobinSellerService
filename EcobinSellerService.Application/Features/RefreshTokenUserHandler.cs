@@ -127,7 +127,8 @@ public class RefreshUserTokenHandler : IRefreshTokenUserHandler
                 ExpiresAtUtc = generatedToken.ExpiresAtUtc,
                 UserId = existingToken.User.Id.ToString(),
                 Name = existingToken.User.Name,
-                Email = existingToken.User.Email
+                Email = existingToken.User.Email,
+                AccountType = existingToken.User.AccountType
             },
             RefreshToken = newRefreshToken
         };

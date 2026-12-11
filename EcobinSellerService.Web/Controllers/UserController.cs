@@ -1,5 +1,3 @@
-
-using EcobinSellerService.Application.Features;
 using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

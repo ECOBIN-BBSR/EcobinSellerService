@@ -11,10 +11,14 @@ namespace EcobinSellerService.Web.Controllers;
 public class UserController : ControllerBase
 {
     private readonly IGetUserProfileHandler _profileHandler;
+    private readonly IGetAllCollectors _getAllCollectors;
 
-    public UserController(IGetUserProfileHandler profileHandler)
+    public UserController(
+        IGetUserProfileHandler profileHandler,
+        IGetAllCollectors getAllCollectors)
     {
         _profileHandler = profileHandler;
+        _getAllCollectors = getAllCollectors;
     }
 
     [HttpGet("me")]
@@ -46,5 +50,14 @@ public class UserController : ControllerBase
         }
 
         return Ok(profile);
+    }
+
+    [HttpGet("collectors")]
+    [Authorize(Roles = "Seller")]
+    public async Task<IActionResult> GetAllCollectors(CancellationToken cancellationToken)
+    {
+        var collectors = await _getAllCollectors.Handle(cancellationToken);
+
+        return Ok(collectors);
     }
 }

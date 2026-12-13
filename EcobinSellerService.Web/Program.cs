@@ -67,6 +67,7 @@ builder.Services.AddScoped<ILoginUserHandler, LoginUserHandler>();
 builder.Services.AddScoped<IRefreshTokenUserHandler, RefreshUserTokenHandler>();
 builder.Services.AddScoped<ILogoutUserHandler, LogoutUserHandler>();
 builder.Services.AddScoped<IGetUserProfileHandler, GetUserProfileHandler>();
+builder.Services.AddScoped<IGetAllCollectors, GetAllCollectors>();
 
 // Database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>

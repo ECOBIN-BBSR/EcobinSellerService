@@ -1,6 +1,7 @@
 ﻿
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 using EcobinSellerService.Domain.Entities;
+using EcobinSellerService.Domain.Enums;
 using EcobinSellerService.Infrastructure.Persistance;
 using Microsoft.EntityFrameworkCore;
 
@@ -59,5 +60,14 @@ public class UserRepository : IUserRepository
             .FirstOrDefaultAsync(
                 u => u.Id == id,
                 cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<User>> GetAllCollectorsAsync(
+        CancellationToken cancellationToken)
+    {
+        return await _context.Users
+            .AsNoTracking()
+            .Where(u => u.AccountType == AccountType.Collector)
+            .ToListAsync(cancellationToken);
     }
 }

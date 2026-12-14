@@ -12,13 +12,16 @@ public class UserController : ControllerBase
 {
     private readonly IGetUserProfileHandler _profileHandler;
     private readonly IGetAllCollectors _getAllCollectors;
+    private readonly IGetAllUsersHandler _getAllUsersHandler;
 
     public UserController(
         IGetUserProfileHandler profileHandler,
-        IGetAllCollectors getAllCollectors)
+        IGetAllCollectors getAllCollectors,
+        IGetAllUsersHandler getAllUsersHandler)
     {
         _profileHandler = profileHandler;
         _getAllCollectors = getAllCollectors;
+        _getAllUsersHandler = getAllUsersHandler;
     }
 
     [HttpGet("me")]
@@ -59,5 +62,13 @@ public class UserController : ControllerBase
         var collectors = await _getAllCollectors.Handle(cancellationToken);
 
         return Ok(collectors);
+    }
+
+    [Authorize(Roles = "SuperAdmin")]
+    public async Task<IActionResult> GetAllUsers(CancellationToken cancellationToken)
+    {
+        var users = await _getAllUsersHandler.Handle(cancellationToken);
+
+        return Ok(users);
     }
 }

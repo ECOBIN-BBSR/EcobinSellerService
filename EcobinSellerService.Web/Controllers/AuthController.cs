@@ -74,6 +74,29 @@ public class AuthController : ControllerBase
         }
     }
 
+    [HttpPost("register/super-admin")]
+    [AllowAnonymous]
+
+    public async Task<IActionResult> RegisterSuperAdmin(
+        [FromBody] RegisterUserRequestDto registerUserRequestDto,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await _registerHandler.Handle(
+                registerUserRequestDto,
+                AccountType.SuperAdmin,
+                cancellationToken
+            );
+
+            return Created($"/api/users/{result.Id}", result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new{message = ex.Message});
+        }
+    }
+
     // Login for both Sellers and Collectors
     [HttpPost("login")]
     [AllowAnonymous]

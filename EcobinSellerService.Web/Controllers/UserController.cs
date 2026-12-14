@@ -64,6 +64,7 @@ public class UserController : ControllerBase
         return Ok(collectors);
     }
 
+    [HttpGet]
     [Authorize(Roles = "SuperAdmin")]
     public async Task<IActionResult> GetAllUsers(CancellationToken cancellationToken)
     {

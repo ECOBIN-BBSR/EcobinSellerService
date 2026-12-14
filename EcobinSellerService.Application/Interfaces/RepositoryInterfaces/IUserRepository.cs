@@ -29,4 +29,8 @@ public interface IUserRepository
 
     Task<IReadOnlyList<User>> GetAllUsersAsync(
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<User>> GetByIdsAsync(
+        IReadOnlyCollection<long> ids,
+        CancellationToken cancellationToken = default);  
 }

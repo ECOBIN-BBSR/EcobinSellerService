@@ -1,3 +1,4 @@
+using EcobinSellerService.Application.DTOs.Request;
 using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,15 +14,18 @@ public class UserController : ControllerBase
     private readonly IGetUserProfileHandler _profileHandler;
     private readonly IGetAllCollectors _getAllCollectors;
     private readonly IGetAllUsersHandler _getAllUsersHandler;
+    private readonly IGetUsersByIdsHandler _getUsersByIdsHandler;
 
     public UserController(
         IGetUserProfileHandler profileHandler,
         IGetAllCollectors getAllCollectors,
-        IGetAllUsersHandler getAllUsersHandler)
+        IGetAllUsersHandler getAllUsersHandler,
+        IGetUsersByIdsHandler getUsersByIdsHandler)
     {
         _profileHandler = profileHandler;
         _getAllCollectors = getAllCollectors;
         _getAllUsersHandler = getAllUsersHandler;
+        _getUsersByIdsHandler = getUsersByIdsHandler;
     }
 
     [HttpGet("me")]
@@ -72,4 +76,21 @@ public class UserController : ControllerBase
 
         return Ok(users);
     }
+
+
+    [HttpPost("by-ids")]
+    [Authorize(Roles = "Collector")]
+    public async Task<IActionResult> GetUsersByIds(
+        [FromBody] GetUsersByIdsRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userIds = request.UserIds.Distinct().ToList();
+
+        var users = await _getUsersByIdsHandler.Handle(
+            userIds,
+            cancellationToken);
+
+        return Ok(users);
+    }
+
 }

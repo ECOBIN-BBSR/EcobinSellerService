@@ -70,4 +70,12 @@ public class UserRepository : IUserRepository
             .Where(u => u.AccountType == AccountType.Collector)
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<User>> GetAllUsersAsync(
+        CancellationToken cancellationToken)
+    {
+        return await _context.Users
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+    }
 }

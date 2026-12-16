@@ -1,5 +1,6 @@
 ﻿
 using EcobinSellerService.Domain.Entities;
+using EcobinSellerService.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -52,5 +53,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.Property(u => u.ModifiedBy)
             .IsRequired(false);
+
+        builder.Property(u=> u.UserStatus)
+            .IsRequired()
+            .HasConversion<int>()
+            .HasDefaultValue(UserStatus.Pending);
     }
 }

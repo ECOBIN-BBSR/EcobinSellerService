@@ -28,6 +28,7 @@ public class RegisterUserHandler : IRegisterUserHandler
     public async Task<RegisterUserResponseDto> Handle(
         RegisterUserRequestDto request,
         AccountType accountType,
+        UserStatus userStatus,
         CancellationToken cancellationToken = default)
     {
         string email = request.Email.Trim().ToLowerInvariant();
@@ -56,6 +57,7 @@ public class RegisterUserHandler : IRegisterUserHandler
             Phone = request.Phone.Trim(),
             PasswordHash = passwordHash,
             AccountType = accountType,
+            UserStatus = userStatus,
             CreatedBy = email
         };
 

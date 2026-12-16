@@ -11,6 +11,7 @@ namespace EcobinSellerService.Application.Interfaces.HandlerInterfaces
         Task<RegisterUserResponseDto> Handle(
             RegisterUserRequestDto request,
             AccountType accountType,
+            UserStatus userStatus,
             CancellationToken cancellationToken = default);
     }
 }

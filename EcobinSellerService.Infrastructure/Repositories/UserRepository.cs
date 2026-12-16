@@ -88,4 +88,13 @@ public class UserRepository : IUserRepository
             .Where(u => ids.Contains(u.Id))
             .ToListAsync(cancellationToken);
     }
+
+    public async Task UpdateAsync(
+        User user,
+        CancellationToken cancellationToken = default)
+    {
+        _context.Users.Update(user);
+
+        await _context.SaveChangesAsync(cancellationToken);
+    }
 }

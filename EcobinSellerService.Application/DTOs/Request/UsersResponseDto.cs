@@ -16,4 +16,6 @@ public class UsersResponseDto
     public string Phone { get; set; } = string.Empty;
 
     public AccountType? AccountType {get; set;}
+
+    public UserStatus? UserStatus {get; set;}
 }

@@ -18,4 +18,6 @@ public class User : Base
     public string PasswordHash { get; set; } = string.Empty;
 
     public AccountType AccountType { get; set; }
+
+    public UserStatus UserStatus {get; set;} = UserStatus.Pending;
 }

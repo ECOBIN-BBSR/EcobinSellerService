@@ -42,6 +42,7 @@ public class AuthController : ControllerBase
             var result = await _registerHandler.Handle(
                 request,
                 AccountType.Seller,
+                UserStatus.Pending,
                 cancellationToken);
 
             return Created($"/api/users/{result.Id}", result);
@@ -64,6 +65,7 @@ public class AuthController : ControllerBase
             var result = await _registerHandler.Handle(
                 request,
                 AccountType.Collector,
+                UserStatus.Pending,
                 cancellationToken);
 
             return Created($"/api/users/{result.Id}", result);
@@ -86,6 +88,7 @@ public class AuthController : ControllerBase
             var result = await _registerHandler.Handle(
                 registerUserRequestDto,
                 AccountType.SuperAdmin,
+                UserStatus.Active,
                 cancellationToken
             );
 

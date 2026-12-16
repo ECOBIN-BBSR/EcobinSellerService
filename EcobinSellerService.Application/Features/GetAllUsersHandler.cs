@@ -30,7 +30,8 @@ public class GetAllUsersHandler : IGetAllUsersHandler
             Address = u.Address,
             Email = u.Email,
             Phone = u.Phone,
-            AccountType = u.AccountType
+            AccountType = u.AccountType,
+            UserStatus = u.UserStatus
         }).ToList();
     }
 }

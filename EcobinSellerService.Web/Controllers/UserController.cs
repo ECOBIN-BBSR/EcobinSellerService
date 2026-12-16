@@ -14,18 +14,20 @@ public class UserController : ControllerBase
     private readonly IGetUserProfileHandler _profileHandler;
     private readonly IGetAllCollectors _getAllCollectors;
     private readonly IGetAllUsersHandler _getAllUsersHandler;
-    private readonly IGetUsersByIdsHandler _getUsersByIdsHandler;
-
+    private readonly IGetUsersByIdsHandler _getUsersByIdsHandler;   
+    private readonly IUpdateUserStatusHandler _updateUserStatusHandler;
     public UserController(
         IGetUserProfileHandler profileHandler,
         IGetAllCollectors getAllCollectors,
         IGetAllUsersHandler getAllUsersHandler,
-        IGetUsersByIdsHandler getUsersByIdsHandler)
+        IGetUsersByIdsHandler getUsersByIdsHandler,
+        IUpdateUserStatusHandler updateUserStatusHandler)
     {
         _profileHandler = profileHandler;
         _getAllCollectors = getAllCollectors;
         _getAllUsersHandler = getAllUsersHandler;
         _getUsersByIdsHandler = getUsersByIdsHandler;
+        _updateUserStatusHandler = updateUserStatusHandler;
     }
 
     [HttpGet("me")]
@@ -93,4 +95,33 @@ public class UserController : ControllerBase
         return Ok(users);
     }
 
+    [HttpPatch("{userId:long}/status")]
+    [Authorize(Roles = "SuperAdmin")]
+    public async Task<IActionResult> UpdateUserStatus(
+        long userId,
+        [FromBody] UpdateUserStatusRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var modifiedBy = User.FindFirst(ClaimTypes.Email)?.Value;
+
+        if (string.IsNullOrEmpty(modifiedBy))
+        {
+            return Unauthorized(new
+            {
+                message = "Unable to identify the requesting user."
+            });
+        }
+        
+        request.Id = userId;
+        request.ModifiedBy = modifiedBy;
+
+        await _updateUserStatusHandler.Handle(
+            request,
+            cancellationToken);
+
+        return Ok(new
+        {
+            message = "User status updated successfully."
+        });
+    }
 }

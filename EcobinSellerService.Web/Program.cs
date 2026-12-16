@@ -70,6 +70,7 @@ builder.Services.AddScoped<IGetUserProfileHandler, GetUserProfileHandler>();
 builder.Services.AddScoped<IGetAllCollectors, GetAllCollectors>();
 builder.Services.AddScoped<IGetAllUsersHandler, GetAllUsersHandler>();
 builder.Services.AddScoped<IGetUsersByIdsHandler,GetUsersByIdsHandler>();
+builder.Services.AddScoped<IUpdateUserStatusHandler, UpdateUserStatusHandler>();
 
 // Database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>

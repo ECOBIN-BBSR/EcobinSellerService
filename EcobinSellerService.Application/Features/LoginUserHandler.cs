@@ -4,6 +4,7 @@ using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
 using EcobinSellerService.Domain.Entities;
+using EcobinSellerService.Domain.Enums;
 using Microsoft.Extensions.Logging;
 
 namespace EcobinSellerService.Application.Features;
@@ -65,6 +66,29 @@ public class LoginUserHandler : ILoginUserHandler
 
             throw new UnauthorizedAccessException(
                 "Invalid email or password.");
+        }
+
+        if (user.UserStatus != UserStatus.Active)
+        {
+            _logger.LogWarning(
+                "Login denied for UserId {UserId}: Account status is {Status}.",
+                user.Id,
+                user.UserStatus);
+
+            throw new UnauthorizedAccessException(
+                user.UserStatus switch
+                {
+                    UserStatus.Pending =>
+                        "Your account is awaiting SuperAdmin approval.",
+
+                    UserStatus.Rejected =>
+                        "Your account registration has been rejected.",
+
+                    UserStatus.Suspended =>
+                        "Your account has been suspended.",
+
+                    _ => "Your account is not active."
+                });
         }
 
         var generatedToken = _jwtTokenGenerator.GenerateToken(user);

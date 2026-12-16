@@ -76,6 +76,29 @@ public class AuthController : ControllerBase
         }
     }
 
+    // Register Delivery Boy
+    [HttpPost("register/delivery-boy")]
+    [AllowAnonymous]
+    public async Task<IActionResult> RegisterDeliveryBoy(
+        [FromBody] RegisterUserRequestDto request,
+        CancellationToken cancellationToken)
+        {
+            try
+            {
+                var result = await _registerHandler.Handle(
+                    request,
+                    AccountType.DeliveryBoy,
+                    UserStatus.Pending,
+                    cancellationToken);
+
+                return Created($"/api/users/{result.Id}", result);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { message = ex.Message });
+            }
+        }
+
     [HttpPost("register/super-admin")]
     [AllowAnonymous]
 

@@ -1,8 +1,10 @@
 
 using EcobinSellerService.Application.Features;
+using EcobinSellerService.Application.Interfaces.EmailInterfaces;
 using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
 using EcobinSellerService.Application.Interfaces.ServiceInterfaces;
+using EcobinSellerService.Infrastructure.Email;
 using EcobinSellerService.Infrastructure.Persistance;
 using EcobinSellerService.Infrastructure.Repositories;
 using EcobinSellerService.Infrastructure.Services;
@@ -88,10 +90,12 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<IPasswordHasher, PasswordHasherService>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddScoped<IUserRefreshTokenService, UserRefreshTokenService>();
+builder.Services.AddTransient<IEmailService, SmtpEmailService>();
 
 //exceptions
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+
 // Authentication
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -118,6 +122,9 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
+
+//configure email
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 
 var app = builder.Build();
 

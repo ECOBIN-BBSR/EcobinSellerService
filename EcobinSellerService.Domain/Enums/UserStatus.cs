@@ -6,7 +6,7 @@ namespace EcobinSellerService.Domain.Enums;
 public enum UserStatus
 {
     Pending = 1,
-    Active = 2,
-    Rejected = 3,
-    Suspended = 4
+    Accept = 2,
+    Reject = 3,
+    Suspend = 4
 }

@@ -88,7 +88,7 @@ public class AuthController : ControllerBase
             var result = await _registerHandler.Handle(
                 registerUserRequestDto,
                 AccountType.SuperAdmin,
-                UserStatus.Active,
+                UserStatus.Accept,
                 cancellationToken
             );
 

@@ -1,8 +1,6 @@
-using System;
 using EcobinSellerService.Application.DTOs.Request;
 using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
 using EcobinSellerService.Application.Interfaces.RepositoryInterfaces;
-using EcobinSellerService.Domain.Enums;
 
 namespace EcobinSellerService.Application.Features;
 
@@ -24,7 +22,6 @@ public class GetUsersByIdsHandler : IGetUsersByIdsHandler
             cancellationToken);
 
         return users
-            .Where(user => user.AccountType == AccountType.Seller)
             .Select(user => new UserSummaryDto
             {
                 Id = user.Id,

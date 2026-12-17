@@ -29,9 +29,9 @@ WORKDIR /app
 COPY --from=build /app/publish .
 
 # Application port
-EXPOSE 8080
+EXPOSE 10000
 
-ENV ASPNETCORE_URLS=http://+:8080
+ENV ASPNETCORE_URLS=http://+:10000
 
 # Start application
 ENTRYPOINT ["dotnet", "EcobinSellerService.Web.dll"]

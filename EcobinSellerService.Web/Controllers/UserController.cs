@@ -82,7 +82,7 @@ public class UserController : ControllerBase
 
 
     [HttpPost("by-ids")]
-    [Authorize(Roles = "Collector")]
+    [Authorize(Roles = "Collector,DeliveryBoy")]
     public async Task<IActionResult> GetUsersByIds(
         [FromBody] GetUsersByIdsRequest request,
         CancellationToken cancellationToken)

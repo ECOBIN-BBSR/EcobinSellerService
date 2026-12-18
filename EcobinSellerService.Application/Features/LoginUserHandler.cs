@@ -68,7 +68,7 @@ public class LoginUserHandler : ILoginUserHandler
                 "Invalid email or password.");
         }
 
-        if (user.UserStatus != UserStatus.Active)
+        if (user.UserStatus != UserStatus.Accept)
         {
             _logger.LogWarning(
                 "Login denied for UserId {UserId}: Account status is {Status}.",
@@ -81,10 +81,10 @@ public class LoginUserHandler : ILoginUserHandler
                     UserStatus.Pending =>
                         "Your account is awaiting SuperAdmin approval.",
 
-                    UserStatus.Rejected =>
+                    UserStatus.Reject =>
                         "Your account registration has been rejected.",
 
-                    UserStatus.Suspended =>
+                    UserStatus.Suspend =>
                         "Your account has been suspended.",
 
                     _ => "Your account is not active."

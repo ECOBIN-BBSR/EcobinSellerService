@@ -76,6 +76,7 @@ public class UserRepository : IUserRepository
     {
         return await _context.Users
             .AsNoTracking()
+            .OrderByDescending(u => u.Id)
             .ToListAsync(cancellationToken);
     }
 

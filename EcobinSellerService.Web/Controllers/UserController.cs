@@ -1,5 +1,6 @@
 using EcobinSellerService.Application.DTOs.Request;
 using EcobinSellerService.Application.Interfaces.HandlerInterfaces;
+using EcobinSellerService.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -81,7 +82,7 @@ public class UserController : ControllerBase
 
 
     [HttpPost("by-ids")]
-    [Authorize(Roles = "Collector")]
+    [Authorize(Roles = "Collector,DeliveryBoy,SuperAdmin")]
     public async Task<IActionResult> GetUsersByIds(
         [FromBody] GetUsersByIdsRequest request,
         CancellationToken cancellationToken)
@@ -122,6 +123,56 @@ public class UserController : ControllerBase
         return Ok(new
         {
             message = "User status updated successfully."
+        });
+    }
+
+    // Internal endpoint for DeliveryService
+    [HttpGet("~/api/internal/users/{userId:long}/delivery-details")]
+    [Authorize(Roles = "Collector")]
+    public async Task<IActionResult> GetCollectorDeliveryDetails(
+        long userId,
+        CancellationToken cancellationToken)
+    {
+        var userIdClaim = User.FindFirst("sub")
+                          ?? User.FindFirst(ClaimTypes.NameIdentifier);
+
+        if (userIdClaim == null ||
+            !long.TryParse(userIdClaim.Value, out var authenticatedUserId))
+        {
+            return Unauthorized(new
+            {
+                message = "Invalid user identity."
+            });
+        }
+
+        // A Collector can only retrieve their own details.
+        if (authenticatedUserId != userId)
+        {
+            return Forbid();
+        }
+
+        var profile = await _profileHandler.Handle(
+            userId,
+            cancellationToken);
+
+        if (profile == null)
+        {
+            return NotFound(new
+            {
+                message = "Collector not found."
+            });
+        }
+
+        if (profile.AccountType != AccountType.Collector)
+        {
+            return Forbid();
+        }
+
+        return Ok(new
+        {
+            profile.Id,
+            profile.Name,
+            profile.Address
         });
     }
 }
